@@ -1652,17 +1652,24 @@ class SAM_Modal extends preact.Component {
     }
 
     show_downloading(percent:number = 0) {
+        const already_active:boolean = this.$state.value.state == 'downloading'
         this.$state.value = {
             state:'downloading',
             samversion: this.$state.value.samversion
         };
-        $(this.ref.current).modal({
-            closable: false, 
-            onDeny:    () => false,
-            onApprove: () => false,
-        }).modal('show')
 
-        $(this.progress_ref.current).progress({percent});
+        if(!already_active)
+            $(this.ref.current).modal({
+                closable: false, 
+                onDeny:    () => false,
+                onApprove: () => false,
+            }).modal('show')
+
+
+        if(percent == 0)
+            $(this.progress_ref.current).progress('reset');
+        else
+            $(this.progress_ref.current).progress({percent, duration:0});
     }
 
     show_initializing() {
