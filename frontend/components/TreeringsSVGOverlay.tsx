@@ -4,11 +4,13 @@ import { base, preact, Signal, signals, JSX } from "../dep.ts"
 import { 
     CARROT_Result,
     CARROT_Data,
-    TreeringInfo,
-    compute_treering_width,
     _zip_into_treerings,
     AoIRect,
 } from "../lib/carrot_detection.ts"
+import {
+    compute_treering_width,
+    type TreeringInfo,
+} from '../lib/carrot_statistics.ts'
 
 export type Point     = base.util.Point;
 export type PointPair = [Point,Point];
