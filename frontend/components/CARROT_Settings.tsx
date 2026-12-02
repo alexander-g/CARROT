@@ -63,22 +63,6 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
 
         return <>
             <div class="field">
-                {/* <label>Statistics</label>
-                <div class="ui right labeled input" id="settings-ignore-buffer">
-                    <input 
-                        type  = "number" 
-                        step  = "1" 
-                        min   = "0" 
-                        style = "width: 5ch;" 
-                        value = {ignore_buffer_px} 
-                        id    = 'settings-ignore-buffer-input'
-                        ref   = {this.ignore_buffer_ref}
-                    />
-                    <div class="ui basic label" style="width:15%;"> px </div>
-                    <label style="padding:10px; width:65%;">
-                        Ignore cells within this distance from the border
-                    </label>
-                </div> */}
 
                 <label>Image Resolution</label>
                 <div class="ui right labeled input" id="settings-micrometers">

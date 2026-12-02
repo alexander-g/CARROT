@@ -3,7 +3,11 @@ import { base, JSX, preact, Signal } from "./dep.ts"
 import { CARROT_State } from "./components/state.ts";
 import { CARROT_DetectionTab } from "./components/DetectionTab.tsx";
 import { LandingScreen } from "./components/LandingScreen.tsx";
-import { CARROT_SettingsHandler, CARROT_WebSettingsHandler } from "./lib/carrot_settings.ts";
+import { 
+    CARROT_SettingsHandler, 
+    CARROT_WebSettingsHandler,
+    type CARROT_Settings
+} from "./lib/carrot_settings.ts";
 import { 
     CARROT_Backend,
     CARROT_RemoteBackend, 
@@ -81,7 +85,10 @@ function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseAp
         }
 
         // overriding to pass processingmodule to appstate.set_files + more
-        override async on_new_files(files: FileList | File[]): Promise<boolean> {
+        override async on_new_files(
+            files:     FileList | File[], 
+            settings?: CARROT_Settings
+        ): Promise<boolean> {
             const backend = 
                 new this.backend(CARROT_Result, this.appstate.$settings.value!)
 
@@ -93,10 +100,17 @@ function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseAp
                 is_CARROT_Backend(backend)? backend : undefined;
             const changed:boolean = await this.appstate.set_files(files, carrotbackend)
 
-            if(changed && this.appstate.$files.value.length > 0) {
-                this.$landing_visible.value = false
+            if(settings != undefined) {
+                // settings provided from caller, ie landing screen
+                // set them without modal
+                this.appstate.$settings.value = settings
+            } else if(changed && this.appstate.$files.value.length > 0) {
+                // show modal to let user set resolution and models
                 this.settings_modal.current!.show_modal(/*cancel_ok=*/false)
             }
+
+            if(changed)
+                this.$landing_visible.value = false
             
             return changed;
         }
