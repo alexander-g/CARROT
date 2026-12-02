@@ -93,16 +93,20 @@ function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseAp
                 new this.backend(CARROT_Result, this.appstate.$settings.value!)
 
 
-
-
             // should be always the case, just to make typescript happy
             const carrotbackend:CARROT_Backend|undefined = 
                 is_CARROT_Backend(backend)? backend : undefined;
-            const changed:boolean = await this.appstate.set_files(files, carrotbackend)
+            const changed:boolean = 
+                await this.appstate.set_files(files, carrotbackend)
 
             if(settings != undefined) {
                 // settings provided from caller, ie landing screen
                 // set them without modal
+                const status: true|Error = 
+                    await this.settings_modal.current!.save_settings(settings)
+                if(status instanceof Error)
+                    return false
+
                 this.appstate.$settings.value = settings
             } else if(changed && this.appstate.$files.value.length > 0) {
                 // show modal to let user set resolution and models

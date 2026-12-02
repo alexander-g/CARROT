@@ -7,7 +7,8 @@ import type { CARROT_Settings } from '../lib/carrot_settings.ts'
 export type LandingScreenProps = {
     $visible:        Signal<boolean>
     input_filetypes: string[]
-    on_new_files:    (files: FileList|File[], settings?:CARROT_Settings) => Promise<unknown>|unknown
+    on_new_files:
+        (files: FileList|File[], settings?:CARROT_Settings) => Promise<unknown>|unknown
 }
 
 
@@ -95,7 +96,9 @@ export class LandingScreen extends preact.Component<LandingScreenProps> {
 
             <ShowExampleImagesModal 
                 ref             = {this.examples_modal} 
-                on_image_select = {(f:File, s:CARROT_Settings) => this.props.on_new_files([f], s)} 
+                on_image_select = {
+                    (f:File, s:CARROT_Settings) => this.props.on_new_files([f], s)
+                }
             />
         </div>
     }
@@ -139,53 +142,53 @@ type ExampleImageItem = {
     settings: CARROT_Settings
 }
 
-const EXAMPLE_IMAGES: ExampleImageItem[] = [
+export const EXAMPLE_IMAGES: ExampleImageItem[] = [
     {
         title:     'Quercus robur (Thin Section)',
-        thumbnail: 'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/AS01_1.3__1.thumbnail.jpg',
-        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/AS01_1.3__1.jpg',
+        thumbnail: 'sample-thumbnails/AS01_1.2__1.thumbnail.jpg',
+        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/AS01_1.2__1.jpg',
         meta:  {
             "Author":     "Dr Giulia Resente",
-            "Resolution": "2.2 px/μm",
-            "Size":       "8000x4032 (55.0 MB)"
+            "Resolution": "2.3 px/μm",
+            "Size":       "5000x29881 (71.5 MB)"
         },
         settings: {
             active_models : {
                 cells:     'angiosperm-vessels',
                 treerings: 'angiosperm-treerings',
             },
-            micrometer_factor: 2.2,
+            micrometer_factor: 2.3,
             cells_enabled:     true,
             treerings_enabled: true,
         },
     },
     {
         title:     'Fagus sylvatica (Thin Section)',
-        thumbnail: 'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/CA02S_3_2.thumbnail.jpg',
-        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/NONEXISTING.jpg',
+        thumbnail: 'sample-thumbnails/CA02S_3_2.thumbnail.jpg',
+        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/CA02S_3_2.jpg',
         meta:  {
             "Author":     "Dr Giulia Resente",
-            "Resolution": "2.8 px/μm",
-            "Size":       "14000x7032 (77.0 MB)"
+            "Resolution": "2.3 px/μm",
+            "Size":       "5000x15364 (34.4 MB)"
         },
         settings: {
             active_models : {
                 cells:     'angiosperm-vessels',
                 treerings: 'angiosperm-treerings',
             },
-            micrometer_factor: 2.8,
+            micrometer_factor: 2.3,
             cells_enabled:     true,
             treerings_enabled: true,
         },
     },
     {
         title:     'Quercus robur (Chalked Surface)',
-        thumbnail: 'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/HHL03B-2.Tiff.thumbnail.jpg',
-        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/NONEXISTING.jpg',
+        thumbnail: 'sample-thumbnails/HHL03B-2.Tiff.thumbnail.jpg',
+        full_url:  'https://huggingface.co/buckets/carrot-qwa/carrot-example-images/resolve/HHL03B-2.Tiff',
         meta:  {
             "Author":     "Dr Frederik Märker",
             "Resolution": "0.41 px/μm",
-            "Size":       "99999x9999 (999.0 MB)"
+            "Size":       "14920x1612 (34.1 MB)"
         },
         settings: {
             active_models : {
