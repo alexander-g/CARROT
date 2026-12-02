@@ -42,7 +42,7 @@ class App(BaseApp):
                     'frontend/css/treerings.css',
                     'frontend/favicon.ico',
                     'frontend/logo.svg',
-                    'frontend/sample-thumbnails/*',
+                    # 'frontend/sample-thumbnails/*',
                 ]),
                 extra_bundle = 'frontend/lib/carrot_worker.ts',
             )
