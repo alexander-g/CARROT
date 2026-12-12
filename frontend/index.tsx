@@ -1,8 +1,13 @@
-import { base, JSX } from "./dep.ts"
+import { base, JSX, preact, Signal } from "./dep.ts"
 
 import { CARROT_State } from "./components/state.ts";
 import { CARROT_DetectionTab } from "./components/DetectionTab.tsx";
-import { CARROT_SettingsHandler, CARROT_WebSettingsHandler } from "./lib/carrot_settings.ts";
+import { LandingScreen } from "./components/LandingScreen.tsx";
+import { 
+    CARROT_SettingsHandler, 
+    CARROT_WebSettingsHandler,
+    type CARROT_Settings
+} from "./lib/carrot_settings.ts";
 import { 
     CARROT_Backend,
     CARROT_RemoteBackend, 
@@ -63,21 +68,56 @@ const CARROT_WebBaseApp = base.create_App({
 
 function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseApp) {
     return class CARROT_App extends Base {
+        $landing_visible: Signal<boolean> = new Signal(true)
+
+        override render(): JSX.Element {
+            const body: JSX.Element = super.render()
+            return preact.cloneElement(
+                body,
+                {},
+                body.props.children,
+                <LandingScreen
+                    $visible        = { this.$landing_visible }
+                    input_filetypes = { this.appstate.InputClass.filetypes }
+                    on_new_files    = { this.on_new_files.bind(this) }
+                />,
+            )
+        }
+
         // overriding to pass processingmodule to appstate.set_files + more
-        override async on_new_files(files: FileList | File[]): Promise<boolean> {
+        override async on_new_files(
+            files:     FileList | File[], 
+            settings?: CARROT_Settings
+        ): Promise<boolean> {
+            if(settings != undefined) {
+                // settings provided from caller, ie landing screen
+                // set them without modal
+                const status: true | Error =
+                    await this.settings_modal.current!.save_settings(settings)
+                if (status instanceof Error)
+                    return false
+                this.appstate.$settings.value = settings
+            }
+
             const backend = 
                 new this.backend(CARROT_Result, this.appstate.$settings.value!)
-
-
 
 
             // should be always the case, just to make typescript happy
             const carrotbackend:CARROT_Backend|undefined = 
                 is_CARROT_Backend(backend)? backend : undefined;
-            const changed:boolean = await this.appstate.set_files(files, carrotbackend)
+            const changed:boolean = 
+                await this.appstate.set_files(files, carrotbackend)
 
-            if(changed && this.appstate.$files.value.length > 0)
+            if (settings == undefined 
+            && changed 
+            && this.appstate.$files.value.length > 0)
+                // show modal to let user set resolution and models
                 this.settings_modal.current!.show_modal(/*cancel_ok=*/false)
+            
+
+            if(changed)
+                this.$landing_visible.value = false
             
             return changed;
         }

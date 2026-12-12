@@ -102,12 +102,12 @@ jobs:
           path: build/
 
       - name: Unzip
-        shell: bash
+        shell: pwsh
         run: |
-          ls
-          ls build/
-          #unzip build/*.zip
-          for f in build/*.zip; do unzip -o "$f" -d build/extracted/; done
+          Get-ChildItem build/*.zip | ForEach-Object {
+            Expand-Archive -LiteralPath $_.FullName -DestinationPath build/extracted -Force
+          }
+
 
       - name: Download deno
         run: ./deno.bat task cache_libraries
