@@ -47,6 +47,9 @@ class Settings(BaseSettings):
 
     @classmethod
     def load_model(cls, modeltype:str, modelname:str):
+        if modeltype == 'sam':
+            return
+        
         print(f'Loading model {modeltype}/{modelname}')
         models_dir = app.get_models_path()
         endings    = ['.pt.zip', '.pt']
@@ -57,8 +60,7 @@ class Settings(BaseSettings):
             if os.path.exists(abspath):
                 return cls.load_modelfile(abspath)
         #no file with either of the endings exists
-        print(f'[ERROR] model "{modeltype}/{modelname}" not found.')
-        return
+        raise Exception(f'[ERROR] model "{modeltype}/{modelname}" not found.')
 
 
 

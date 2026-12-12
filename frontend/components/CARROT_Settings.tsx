@@ -35,7 +35,17 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
 
     override $ok_disabled = signals.computed( () => {
         const resolution_ok:boolean = is_resolution_ok(this.$micrometers_val.value)
-        return !resolution_ok;
+        if(this.cells_checkbox.current == null
+        || this.cells_selection.current == null
+        || this.treerings_checkbox.current == null
+        || this.treerings_selection.current == null)
+            return true
+        
+        const cells_ok:boolean = 
+            is_model_ok(this.cells_checkbox.current, this.cells_selection.current)
+        const rings_ok:boolean = 
+            is_model_ok(this.treerings_checkbox.current, this.treerings_selection.current)
+        return !(resolution_ok && cells_ok && rings_ok);
     })
 
 
@@ -176,6 +186,19 @@ function is_resolution_ok(raw:string): boolean {
         ||  resolution > HARDCODED_MAX_RESOLUTION
     )
     return !notok;
+}
+
+function is_model_ok(
+    checkbox: base.CheckboxedField, 
+    selection:base.ModelSelection
+): boolean {
+    // if checkbox is on, a model must be selected
+    
+    // subscribe to both first
+    const checkboxvalue: boolean = checkbox.$checkbox_value.value
+    const selectedvalue: string|undefined = selection.$selected_model.value
+
+    return !checkboxvalue || (selectedvalue != undefined)
 }
 
 
