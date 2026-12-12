@@ -84,67 +84,39 @@ extends base.settings.RemoteSettingsHandler<CARROT_Settings>{
         return loaded
     }
 
-    #downloaded_cellmodels:string[]     = []
-    #downloaded_treeringmodels:string[] = []
+    #downloaded_cellmodels:     string[] = []
+    #downloaded_treeringmodels: string[] = []
 
     override async store(
         settings:     CARROT_Settings, 
         progress_cb?: (status:{percent:number, message:string}) => void
     ): Promise<true | Error> {
-        if(settings.cells_enabled
-        // if selected model is already downloaded, skip
-        && !this.#downloaded_cellmodels.includes(settings.active_models.cells)
-        ) {
-            const modelname:string = settings.active_models.cells
-
-            // if selected model not in URL list above, error
-            const url:string|undefined = HARDCODED_CARROT_PTZIP_URLS.cells[modelname]
-            if( url == undefined )
-                return new Error(`No url for model ${modelname}`)
-
-            const modelfile: File|Error = 
-                await base.util.fetch_with_progress(new URL(url), (status) => {
-                    const percent:number = status.received / status.total! * 100
-                    progress_cb?.({percent, message:`Downloading ${modelname}`})
-                })
-            if(modelfile instanceof Error)
-                return modelfile as Error
-
-            const status: Response|Error = await base.util.upload_file_no_throw(
-                modelfile, 
-                this.base_url + `upload_model/cells/${modelname}.pt.zip`
+        if(settings.cells_enabled) {
+            const new_downloaded: string[]|Error = await ensure_model_on_backend(
+                'cells',
+                settings.active_models.cells,
+                this.#downloaded_cellmodels,
+                this.base_url,
+                progress_cb,
             )
-            if(status instanceof Error)
-                return status as Error
+            if(new_downloaded instanceof Error)
+                return new_downloaded as Error
+
+            this.#downloaded_cellmodels = new_downloaded
         }
 
-        if(settings.treerings_enabled
-        // if selected model is already downloaded, skip
-        && !this.#downloaded_treeringmodels.includes(settings.active_models.treerings)
-        ) {
-            const modelname:string = settings.active_models.treerings
-
-            // if selected model not in URL list above, error
-            const url:string|undefined = 
-                HARDCODED_CARROT_PTZIP_URLS.treerings[modelname]
-            if( url == undefined )
-                return new Error(`No url for model ${modelname}`)
-
-
-            const modelfile: File|Error = 
-                await base.util.fetch_with_progress(new URL(url), (status) => {
-                    const percent:number = status.received / status.total! * 100
-                    progress_cb?.({percent, message:`Downloading ${modelname}`})
-                })
-            if(modelfile instanceof Error)
-                return modelfile as Error
-
-            const status: Response|Error = await base.util.upload_file_no_throw(
-                modelfile, 
-                this.base_url + `upload_model/treerings/${modelname}.pt.zip`
+        if(settings.treerings_enabled) {
+            const new_downloaded: string[]|Error = await ensure_model_on_backend(
+                'treerings',
+                settings.active_models.treerings,
+                this.#downloaded_treeringmodels,
+                this.base_url,
+                progress_cb,
             )
-            if(status instanceof Error)
-                return status as Error
+            if(new_downloaded instanceof Error)
+                return new_downloaded as Error
+
+            this.#downloaded_treeringmodels = new_downloaded
         }
 
         return super.store(settings)
@@ -171,6 +143,60 @@ export function validate_available_models(x:unknown): CARROT_AvailableModels|nul
     }
     else return null;
 }
+
+
+/** Input [0...inf) => [0..1), approaching 1 but never reaching it */
+function approach_one(x:number): number {
+    return x / (1 + x)
+}
+
+
+/** Download model from remote server and upload to flask backend,
+ * if not already present locally. */
+export async function ensure_model_on_backend(
+    modeltype:    CARROT_ModelTypes,
+    modelname:    string,
+    downloaded:   readonly string[],
+    upload_url:   string = '',
+    progress_cb?: (status: {percent: number, message: string}) => void,
+): Promise<string[] | Error> {
+    if(downloaded.includes(modelname))
+        return downloaded as string[]
+    // skip newly-trained-not-yet-saved models
+    if (modelname === '')
+        return downloaded as string[]
+
+    const url: string | undefined = HARDCODED_CARROT_PTZIP_URLS[modeltype][modelname]
+    if (url == undefined)
+        return new Error(`No url for model ${modelname}`)
+
+    const modelfile: File | Error = await base.util.fetch_with_progress(
+        new URL(url),
+        (s) => progress_cb?.({
+            percent: 
+                s.total 
+                ? (s.received / s.total) * 100 
+                : approach_one(s.received / 10e6) * 100,
+            message: `Downloading ${modelname}`,
+        }),
+    )
+    if(modelfile instanceof Error)
+        return modelfile
+
+    if(upload_url != '' && !upload_url.endsWith('/'))
+        upload_url = upload_url + '/'
+
+    const res: Response | Error = await base.util.upload_file_no_throw(
+        modelfile,
+        `${upload_url}upload_model/${modeltype}/${modelname}.pt.zip`,
+    )
+    if (res instanceof Error)
+        return res
+
+    const new_downloaded:string[] = [...downloaded, modelname]
+    return new_downloaded
+}
+
 
 
 

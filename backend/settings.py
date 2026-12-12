@@ -52,10 +52,7 @@ class Settings(BaseSettings):
         endings    = ['.pt.zip', '.pt']
         for ending in endings:
             # NOTE: not using os.path.join because of windows
-            relpath = f'{modeltype}/{modelname}{ending}'
             abspath = os.path.join(models_dir, modeltype, f'{modelname}{ending}')
-            # if not os.path.exists(abspath) and relpath in additional_models:
-                # download_file(additional_models[relpath], abspath)
             
             if os.path.exists(abspath):
                 return cls.load_modelfile(abspath)

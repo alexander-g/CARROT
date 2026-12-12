@@ -109,7 +109,6 @@ Deno.test('process-basics-e2e',  async (t:Deno.TestContext) => {
                 treerings_enabled: false,
                 micrometer_factor: 2.77,
             })
-            console.log(status)
             asserts.assertNotInstanceOf(status, Error)
         }
         for(const ringmodel of available_ringmodels) {

@@ -231,7 +231,7 @@ class ShowExampleImagesModal extends preact.Component<{
                 </div>
             </div>
         </div>
-        <DownloadProgressModal ref = {this.progress_ref}/>
+        <base.ProgressModal ref = {this.progress_ref}/>
         </>
     }
 
@@ -261,8 +261,8 @@ class ShowExampleImagesModal extends preact.Component<{
         this.props.on_image_select(response, item.settings)
     }
 
-    ref:          preact.RefObject<HTMLDivElement>        = preact.createRef()
-    progress_ref: preact.RefObject<DownloadProgressModal> = preact.createRef()
+    ref:          preact.RefObject<HTMLDivElement>     = preact.createRef()
+    progress_ref: preact.RefObject<base.ProgressModal> = preact.createRef()
 }
 
 
@@ -300,55 +300,4 @@ function ExampleItem(props:{
     </div>
 }
 
-
-class DownloadProgressModal extends preact.Component {
-    render(): JSX.Element {
-        return <div class="ui small modal" ref={this.ref}>
-            <div class="content">
-                <p>Downloading...</p>
-                <div 
-                    class = "ui progress" 
-                    style = {{marginTop:"30px"}}
-                    ref   = {this.progress_ref}
-                >
-                    <div class="bar">
-                        <div class="progress"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-    show_downloading(percent:number = 0) {
-        // TODO: add info what we are downloading
-        const already_active:boolean = $(this.ref.current).modal('is active')
-        if(!already_active)
-            $(this.ref.current).modal({
-                closable:  false, 
-                onDeny:    () => false,
-                onApprove: () => false,
-            }).modal('show')
-
-
-        if(percent == 0)
-            $(this.progress_ref.current).progress('reset');
-        else
-            $(this.progress_ref.current).progress({percent, duration:0});
-    }
-
-    show_error(message:string) {
-        $(this.ref.current).modal({
-            closable: true,
-        }).modal('show')
-        $(this.progress_ref.current).progress('set error')
-    }
-
-    hide() {
-        $(this.ref.current).modal('hide')
-    }
-
-
-    ref:          preact.RefObject<HTMLDivElement> = preact.createRef()
-    progress_ref: preact.RefObject<HTMLDivElement> = preact.createRef()
-}
 

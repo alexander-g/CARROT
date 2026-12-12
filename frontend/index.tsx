@@ -89,6 +89,16 @@ function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseAp
             files:     FileList | File[], 
             settings?: CARROT_Settings
         ): Promise<boolean> {
+            if(settings != undefined) {
+                // settings provided from caller, ie landing screen
+                // set them without modal
+                const status: true | Error =
+                    await this.settings_modal.current!.save_settings(settings)
+                if (status instanceof Error)
+                    return false
+                this.appstate.$settings.value = settings
+            }
+
             const backend = 
                 new this.backend(CARROT_Result, this.appstate.$settings.value!)
 
@@ -99,19 +109,12 @@ function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseAp
             const changed:boolean = 
                 await this.appstate.set_files(files, carrotbackend)
 
-            if(settings != undefined) {
-                // settings provided from caller, ie landing screen
-                // set them without modal
-                const status: true|Error = 
-                    await this.settings_modal.current!.save_settings(settings)
-                if(status instanceof Error)
-                    return false
-
-                this.appstate.$settings.value = settings
-            } else if(changed && this.appstate.$files.value.length > 0) {
+            if (settings == undefined 
+            && changed 
+            && this.appstate.$files.value.length > 0)
                 // show modal to let user set resolution and models
                 this.settings_modal.current!.show_modal(/*cancel_ok=*/false)
-            }
+            
 
             if(changed)
                 this.$landing_visible.value = false
