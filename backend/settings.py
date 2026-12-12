@@ -35,7 +35,7 @@ class Settings(BaseSettings):
             endings=MODEL_FILE_ENDINGS
         )
         downloaded_models = {
-            k:v for k,v in downloaded_models.items() if k in MODEL_TYPES
+            k:downloaded_models.get(k, []) for k in MODEL_TYPES
         }
         downloaded_modelnames = [
             info_or_name if isinstance(info_or_name, str) else info_or_name['name'] 

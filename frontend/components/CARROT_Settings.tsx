@@ -47,8 +47,8 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
         // NOTE: interpreting this as user has to select values
         const cancel_ok:boolean = this.$cancel_ok.value;
         
-        const activemodel_cells:string     = settings.active_models.cells
-        const activemodel_treerings:string = settings.active_models.treerings
+        const activemodel_cells:    string|undefined = settings.active_models.cells
+        const activemodel_treerings:string|undefined = settings.active_models.treerings
 
         const avmodels_cells:base.settings.ModelInfo[]|undefined = 
             this.props.$available_models.value?.cells;

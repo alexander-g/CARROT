@@ -38,7 +38,6 @@ extends base.settings.RemoteSettingsHandler<CARROT_Settings>{
         && base.util.has_property_of_type(x, 'active_models', validate_active_models)
         && base.util.has_boolean_property(x, 'treerings_enabled')
         && base.util.has_boolean_property(x, 'cells_enabled')
-        //&& base.util.has_number_property(x, 'ignore_buffer_px')
         && base.util.has_number_property(x, 'micrometer_factor')) {
             return x;
         } 
@@ -91,6 +90,11 @@ extends base.settings.RemoteSettingsHandler<CARROT_Settings>{
         settings:     CARROT_Settings, 
         progress_cb?: (status:{percent:number, message:string}) => void
     ): Promise<true | Error> {
+        if(settings.active_models.cells == undefined)
+            return new Error('No cell model selected')
+        if(settings.active_models.treerings == undefined)
+            return new Error('No treering model selected')
+
         if(settings.cells_enabled) {
             const new_downloaded: string[]|Error = await ensure_model_on_backend(
                 'cells',
@@ -126,8 +130,8 @@ extends base.settings.RemoteSettingsHandler<CARROT_Settings>{
 
 function validate_active_models(x:unknown): CARROT_ActiveModels|null {
     if(base.util.is_object(x)
-    && base.util.has_property_of_type(x, 'cells', base.util.validate_string)
-    && base.util.has_property_of_type(x, 'treerings', base.util.validate_string)){
+    && base.util.has_property_of_type(x, 'cells', validate_string_or_null)
+    && base.util.has_property_of_type(x, 'treerings', validate_string_or_null)){
         return x;
     }
     else return null;
@@ -136,12 +140,19 @@ function validate_active_models(x:unknown): CARROT_ActiveModels|null {
 export function validate_available_models(x:unknown): CARROT_AvailableModels|null {
     if(base.util.is_object(x)
     && base.util.has_property_of_type(x, 'cells', base.settings.validate_model_info_array)
-    && base.util.has_property_of_type(x, 'treerings', base.settings.validate_model_info_array)
-    //&& base.util.has_property_of_type(x, 'sam', base.settings.validate_model_info_array)
-    ) {
+    && base.util.has_property_of_type(x, 'treerings', base.settings.validate_model_info_array)) {
         return x;
     }
     else return null;
+}
+
+
+function validate_string_or_null(x:unknown): string|undefined|null {
+    if(base.util.is_string(x))
+        return x
+    if(x == null)
+        return undefined
+    else return null
 }
 
 

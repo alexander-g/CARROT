@@ -51,8 +51,17 @@ export class CARROT_ONNXBackend extends CARROT_Backend {
         let inference_size_rings:base.util.ImageSize|null = null
         let inference_size_cells:base.util.ImageSize|null = null
 
+        const modelname_cells: string|undefined = 
+            this.settings.active_models.cells
+        const modelname_treerings: string|undefined = 
+            this.settings.active_models.treerings
+        if( (do_rings && modelname_treerings == undefined)
+            || (do_cells && modelname_cells == undefined))
+            return new CARROT_Result('failed', 'No model selected')
+
+
         if(do_rings){
-            const modelname:string = this.settings.active_models.treerings
+            const modelname:string = modelname_treerings!
             const modelpath_treerings:string = 
                 get_model_path_or_url(modelname, 'treerings', modelsdir)
             const sessionstruct: SessionWithResolution|Error = 
@@ -86,7 +95,7 @@ export class CARROT_ONNXBackend extends CARROT_Backend {
         }
 
         if(do_cells) {
-            const modelname:string = this.settings.active_models.cells
+            const modelname:string = modelname_cells!
             const modelpath_treerings:string = 
                 get_model_path_or_url(modelname, 'cells', modelsdir)
             
