@@ -21,9 +21,11 @@ export type CARROT_AvailableModels =
 export const HARDCODED_CARROT_PTZIP_URLS: {[K in CARROT_ModelTypes]:Record<string,string>} = {
     cells : {
         'angiosperm-vessels': 'https://huggingface.co/carrot-qwa/angiosperm-vessels/resolve/v2026-11-04/angiosperm-vessels.carrot.pt.zip',
+        'chalked-vessels':    'https://huggingface.co/carrot-qwa/chalked-vessels/resolve/v2026-12-12/chalked-vessels.carrot.pt.zip'
     }, 
     treerings: {
         'angiosperm-treerings': 'https://huggingface.co/carrot-qwa/angiosperm-treerings/resolve/v2026-10-12/angiosperm-treerings.carrot.pt.zip',
+        'chalked-treerings':    'https://huggingface.co/carrot-qwa/chalked-treerings/resolve/v2026-12-12/chalked-treerings.carrot.pt.zip'
     }
 }
 

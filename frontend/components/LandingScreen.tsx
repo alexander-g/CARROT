@@ -192,8 +192,8 @@ export const EXAMPLE_IMAGES: ExampleImageItem[] = [
         },
         settings: {
             active_models : {
-                cells:     'chalked-oak-vessels',
-                treerings: 'chalked-oak-treerings',
+                cells:     'chalked-vessels',
+                treerings: 'chalked-treerings',
             },
             micrometer_factor: 0.41,
             cells_enabled:     true,

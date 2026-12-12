@@ -235,11 +235,13 @@ Deno.test('fetch-example-images', async () => {
         console.log(item.title, item.full_url)
         const response: Response|Error = await fetch_no_throw(item.full_url)
         asserts.assertNotInstanceOf(response, Error)
+        // to avoid resource leaks
+        await response.body?.cancel()
     }
 })
 
 // to make sure urls are still valid
-Deno.test('make-sure-models-for-example-images-are-in-pretrained', () => {
+Deno.test('make-sure-models-for-example-images-are-in-pretrained', async () => {
         
     asserts.assertArrayIncludes(
         Object.keys(HARDCODED_CARROT_PTZIP_URLS.cells), 
@@ -250,8 +252,12 @@ Deno.test('make-sure-models-for-example-images-are-in-pretrained', () => {
         EXAMPLE_IMAGES.map(item => item.settings.active_models.treerings)
     )
 
-    // also make sure they are pinned, not a branch
-    for(const [entries, url] of Object.entries(HARDCODED_CARROT_PTZIP_URLS.cells)) {
+    const all_entries:[string,string][] = 
+        Object.entries(HARDCODED_CARROT_PTZIP_URLS.cells)
+        .concat(Object.entries(HARDCODED_CARROT_PTZIP_URLS.treerings))
+    
+        // also make sure they are tagged, not a branch
+    for(const [name, url] of all_entries ) {
         asserts.assert(
             url.startsWith('https://huggingface.co'), 
             'this test assumes hugginface urls, adapt if other services are used in the future'
@@ -267,5 +273,14 @@ Deno.test('make-sure-models-for-example-images-are-in-pretrained', () => {
         asserts.assertLess(month, 13)
         asserts.assertGreater(day, 0)
         asserts.assertLess(day, 32)
+    }
+
+    // download to make sure they still exist
+    for(const [name, url] of all_entries) {
+        console.log('Downloading:', name, url)
+        const response: Response|Error = await fetch_no_throw(url)
+        asserts.assertNotInstanceOf(response, Error)
+        // to avoid resource leaks
+        await response.body?.cancel()
     }
 })

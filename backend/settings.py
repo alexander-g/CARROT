@@ -43,27 +43,12 @@ class Settings(BaseSettings):
                     for info_or_name in modelslist
         ]
         all_models = dict(downloaded_models)
-        # additional_models = parse_pretrained_models_file()
-        # for modelpath, modelurl in additional_models.items():
-        #     modelname = os.path.basename(modelpath)
-        #     modelname = modelname.replace('.pt.zip', '').replace('.pt', '')
-        #     if modelname in downloaded_modelnames:
-        #         continue
-        #     modeltype = os.path.dirname(modelpath)
-        #     modelinfo = modelname if not with_properties else {
-        #         'name': modelname,
-        #         'url':  modelurl,
-        #         'path': modelpath,
-        #         'properties': None,
-        #     }
-        #     all_models[modeltype] = all_models.get(modeltype, []) + [modelinfo]
         return all_models
 
     @classmethod
     def load_model(cls, modeltype:str, modelname:str):
         print(f'Loading model {modeltype}/{modelname}')
         models_dir = app.get_models_path()
-        # additional_models = parse_pretrained_models_file()
         endings    = ['.pt.zip', '.pt']
         for ending in endings:
             # NOTE: not using os.path.join because of windows
@@ -79,22 +64,6 @@ class Settings(BaseSettings):
         return
 
 
-
-#TODO: replace path_to_main_module with models_path (need to fix tests)
-DEFAULT_PRETRAINED_FILE = os.path.join(path_to_main_module(), 'models', 'pretrained_models.txt')
-
-def parse_pretrained_models_file(path=DEFAULT_PRETRAINED_FILE) -> tp.Dict[str,str]:
-    lines         = open(path).read().strip().split('\n')
-    name2urls     = dict([ map(str.strip, line.split(' : ')) for line in lines])
-    return name2urls
-
-# def ensure_pretrained_models() -> None:
-#     models_path = get_models_path()
-#     for destination, url in parse_pretrained_models_file().items():
-#         destination = os.path.join(models_path, destination)
-#         if os.path.exists(destination):
-#             continue
-#         download_file(url, destination)
 
 
 def download_file(url:str, destination:str):

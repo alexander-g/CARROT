@@ -74,7 +74,6 @@ if rc!=0:
 
 shutil.copytree('static', build_dir+'/static')
 os.makedirs(build_dir+'/models/')
-shutil.copy('models/pretrained_models.txt', build_dir+'/models/')
 shutil.move(build_dir+'/wrapper.exe', build_dir+'/CARROT.exe')
 
 
