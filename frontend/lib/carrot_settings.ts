@@ -123,16 +123,33 @@ extends base.settings.RemoteSettingsHandler<CARROT_Settings>{
             this.#downloaded_treeringmodels = new_downloaded
         }
 
+        settings = unset_models_if_disabled(settings)
         return super.store(settings)
     }
 }
 
 
+function unset_models_if_disabled(settings:CARROT_Settings): CARROT_Settings {
+    if(!settings.cells_enabled)
+        settings.active_models.cells = undefined
+    if(!settings.treerings_enabled)
+        settings.active_models.treerings = undefined
+
+    return settings
+}
+
+
+
 function validate_active_models(x:unknown): CARROT_ActiveModels|null {
     if(base.util.is_object(x)
-    && base.util.has_property_of_type(x, 'cells', validate_string_or_null)
-    && base.util.has_property_of_type(x, 'treerings', validate_string_or_null)){
-        return x;
+    && (
+        !('cells' in x) 
+        || base.util.has_property_of_type(x, 'cells', validate_string_or_null) )
+    && (
+        !('treerings' in x) 
+        || base.util.has_property_of_type(x, 'treerings', validate_string_or_null))){
+        
+        return {cells:undefined, treerings:undefined, ...x}
     }
     else return null;
 }

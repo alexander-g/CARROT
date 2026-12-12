@@ -33,6 +33,18 @@ Deno.test('cold-start-settings', {permissions:{net:[]}}, () => {
     const ok = handler._validate_settings(full_response.settings)
     asserts.assertNotEquals(ok, null)
 
+
+    // cells not specified + cells disabled
+    const settings2 = {
+      active_models:     { treerings: "chalked-treerings" },
+      cells_enabled:     false,
+      ignore_buffer_px:  8,
+      micrometer_factor: 2.77,
+      treerings_enabled: true
+    }
+    
+    const ok2 = handler._validate_settings(settings2)
+    asserts.assertNotEquals(ok2, null)
 })
 
 
