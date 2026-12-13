@@ -91,7 +91,7 @@ export function format_treering_statistics_for_export(
                 'Hydraulic Diameter(um) (Tyree and Zimmermann)',
                 'Hydraulic Diameter(um) (Sperry et al)',
                 'Hydraulic Conductivity(m^4/(MPa s))',
-                'Specific Hydraulic Conductivity(kg m / (MPa s) )',
+                'Specific Hydraulic Conductivity(kg / (m MPa s))',
                 'Coefficient of Variation(%)'
             ] 
             : []),
@@ -156,10 +156,10 @@ export function format_treering_statistics_for_export(
             // m⁴ MPa⁻¹ s⁻¹
             const hydraulic_conductivity:number = 
                 (Math.PI * cell_diameter_m4_sum) / (128 * ni_water_viscosity)
-            // kg m MPa⁻¹ s⁻¹
+            // kg m⁻¹ MPa⁻¹ s⁻¹
             const specific_hydraulic_conductivity:number = 
                 Math.PI * rho_water_density 
-                / (128 * ni_water_viscosity * area_um2 / 10**12) 
+                / (128 * ni_water_viscosity * (area_um2 / 10**12) ) 
                 * cell_diameter_m4_sum 
             const coefficient_of_variation:number = 
                 cell_diameter_sd / cell_diameter_mean * 100
@@ -170,7 +170,7 @@ export function format_treering_statistics_for_export(
                 vessel_density_n_mm2.toFixed(2),
                 hydraulic_diameter_TZ.toFixed(2),
                 hydraulic_diameter_S.toFixed(2),
-                hydraulic_conductivity.toFixed(10),
+                hydraulic_conductivity.toExponential(4),
                 specific_hydraulic_conductivity.toFixed(3),
                 coefficient_of_variation.toFixed(1),
             );
@@ -188,6 +188,9 @@ export function format_treering_statistics_for_export(
 }
 
 export function compute_treering_width(treering_points: PointPair[]): number {
+    if(treering_points.length === 0)
+        return 0
+
     const sum:number = treering_points
         .map( (x:PointPair) => distance(x[0],x[1]) )
         .reduce( (a:number,b:number) => a+b );
@@ -251,6 +254,9 @@ export function distance(a:Point, b:Point): number {
 }
 
 function mean_std(values:number[]): {mean:number, std:number} {
+    if(values.length === 0) 
+        return {mean: 0, std: 0}
+    
     const mean:number = values.reduce((sum, value) => sum + value, 0) / values.length;
   
     let squared_differences:number = 0;
