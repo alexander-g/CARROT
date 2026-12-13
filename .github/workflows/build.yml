@@ -48,6 +48,31 @@ jobs:
         run: |
           ./deno.bat task cache
           pip install -r requirements.frozen.txt
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build PyInstaller bootloader
+        shell: pwsh
+        run: |
+          $version = python -c "import PyInstaller; print(PyInstaller.__version__)"
+          git clone --depth 1 --branch "v$version" https://github.com/pyinstaller/pyinstaller.git pyinstaller-src
+          Push-Location pyinstaller-src/bootloader
+          python ./waf all
+          Pop-Location
+
+          python -m pip install --force-reinstall --no-deps ./pyinstaller-src
+
+          # verify the new bootloader is actally used
+          $built = "pyinstaller-src/PyInstaller/bootloader/Windows-64bit-intel/run.exe"
+          $installed = python -c "import pathlib, PyInstaller; print(pathlib.Path(PyInstaller.__file__).parent / 'bootloader' / 'Windows-64bit-intel' / 'run.exe')"
+          $builtHash = (Get-FileHash $built -Algorithm SHA256).Hash
+          $installedHash = (Get-FileHash $installed -Algorithm SHA256).Hash
+
+          Write-Host "Built bootloader:     $builtHash"
+          Write-Host "Installed bootloader: $installedHash"
+          if ($builtHash -ne $installedHash) {
+            throw "Installed PyInstaller bootloader does not match the freshly built bootloader"
+          }
         
       - name: Build
         run: python build.py --zip
