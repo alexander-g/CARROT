@@ -88,11 +88,11 @@ export function format_treering_statistics_for_export(
                 'Mean Lumen Area(um^2)',
                 'Number of Vessels(n)',
                 'Vessel Density(n/mm^2)',
-                'Hydraulic Diameter(Tyree and Zimmermann)',
-                'Hydraulic Diameter(Sperry et al)',
-                //'Hydraulic Conductivity',
-                // 'Specific Hydraulic Conductivity',
-                // 'Coefficient of Variation'
+                'Hydraulic Diameter(um) (Tyree and Zimmermann)',
+                'Hydraulic Diameter(um) (Sperry et al)',
+                'Hydraulic Conductivity(m^4/(MPa s))',
+                'Specific Hydraulic Conductivity(kg m / (MPa s) )',
+                'Coefficient of Variation(%)'
             ] 
             : []),
     ];
@@ -119,34 +119,50 @@ export function format_treering_statistics_for_export(
         ]
         
         if(cellinfo) {
-            let n_cells_in_this_treering:number = 0;
-            let cell_lumen_area_sum:number = 0;
-            let cell_diameter_um4_sum:number = 0;
-            let cell_diameter_um5_sum:number = 0;
+            let n_cells_in_this_treering: number = 0
+            let cell_lumen_area_sum:      number = 0
+            let cell_diameter_um4_sum:    number = 0
+            let cell_diameter_um5_sum:    number = 0
+            let cell_diameter_m4_sum:     number = 0
+            const cell_diameters: number[] = []
             for(const cell of cellinfo ?? []) {
                 if(cell.year_index == Number(treering_index)) {
                     n_cells_in_this_treering++;
                     const {area, diameter} = cell_area_diameter(cell, px_per_um);
-                    cell_lumen_area_sum += area;
-                    cell_diameter_um4_sum   += diameter**4;
-                    cell_diameter_um5_sum   += diameter**5;
+                    cell_lumen_area_sum   += area;
+                    cell_diameter_um4_sum += diameter**4;
+                    cell_diameter_um5_sum += diameter**5;
+                    cell_diameter_m4_sum  += (diameter / 10**6) ** 4
+                    cell_diameters.push(diameter)
                 }
             }
             const cell_lumen_area_mean:number = 
                 cell_lumen_area_sum / n_cells_in_this_treering;
+            
+            const {mean: cell_diameter_mean, std: cell_diameter_sd} = 
+                mean_std(cell_diameters)
+
+
             const vessel_density_n_mm2:number = n_cells_in_this_treering / area_mm2;
             const hydraulic_diameter_TZ:number = 
                 (cell_diameter_um4_sum / n_cells_in_this_treering) ** 0.25
             const hydraulic_diameter_S:number = 
                 (cell_diameter_um5_sum / cell_diameter_um4_sum)
+
+
             
-            // const ni_water_viscosity:number = 1.002*10**-9 ;     // MPa
-            // const rho_water_density:number = 998.2               // (kg/m^3)
-            // const hydraulic_conductivity:number = 
-            //     (Math.PI * cell_diameter_um4_sum) / (128 * ni_water_viscosity)
-            // const specific_hydraulic_conductivity:number = 
-            //     Math.PI * rho_water_density / (128 * ni_water_viscosity * (area_um2 / 10^12)) * cell_diameter_um4_sum
-            //const coefficient_of_varition = 
+            const ni_water_viscosity:number = 1.002*10**-9 ;     // MPa s
+            const rho_water_density:number = 998.2               // (kg/m^3)
+            // m⁴ MPa⁻¹ s⁻¹
+            const hydraulic_conductivity:number = 
+                (Math.PI * cell_diameter_m4_sum) / (128 * ni_water_viscosity)
+            // kg m MPa⁻¹ s⁻¹
+            const specific_hydraulic_conductivity:number = 
+                Math.PI * rho_water_density 
+                / (128 * ni_water_viscosity * area_um2 / 10**12) 
+                * cell_diameter_m4_sum 
+            const coefficient_of_variation:number = 
+                cell_diameter_sd / cell_diameter_mean * 100
             
             ring_data.push(
                 cell_lumen_area_mean.toFixed(2),
@@ -154,6 +170,9 @@ export function format_treering_statistics_for_export(
                 vessel_density_n_mm2.toFixed(2),
                 hydraulic_diameter_TZ.toFixed(2),
                 hydraulic_diameter_S.toFixed(2),
+                hydraulic_conductivity.toFixed(10),
+                specific_hydraulic_conductivity.toFixed(3),
+                coefficient_of_variation.toFixed(1),
             );
         }
 
@@ -231,3 +250,13 @@ export function distance(a:Point, b:Point): number {
     return Math.sqrt( (a.x - b.x)**2 + (a.y - b.y)**2 )
 }
 
+function mean_std(values:number[]): {mean:number, std:number} {
+    const mean:number = values.reduce((sum, value) => sum + value, 0) / values.length;
+  
+    let squared_differences:number = 0;
+    for (let i:number = 0; i < values.length; i++)
+        squared_differences += (values[i]! - mean) ** 2;
+  
+    const std:number = Math.sqrt(squared_differences / values.length)
+    return {mean, std}
+}

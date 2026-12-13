@@ -127,9 +127,9 @@ Deno.test('CARROT_Result.full.export-import', async () => {
     const rings_csv_text:string = await exported[`${inputname}.tree_ring_statistics.csv`]?.text()!
     const rings_csv_lines:string[] = rings_csv_text.trim().split('\n')
     const rings_csv_items:string[][] = rings_csv_lines.map( line => line.split(',') )
-    asserts.assertEquals( 
-        1, 
-        (new Set( rings_csv_items.map( item => item.length ) )).size , 
+    asserts.assertEquals(
+        (new Set( rings_csv_items.map( item => item.length ) )).size,
+        1,
         'lines in tree rings csv file have different number of items'
     )
     // treering width um
