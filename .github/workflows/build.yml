@@ -48,6 +48,18 @@ jobs:
         run: |
           ./deno.bat task cache
           pip install -r requirements.frozen.txt
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build PyInstaller bootloader
+        shell: pwsh
+        run: |
+          $version = python -c "import PyInstaller; print(PyInstaller.__version__)"
+          git clone --depth 1 --branch "v$version" https://github.com/pyinstaller/pyinstaller.git pyinstaller-src
+          Push-Location pyinstaller-src/bootloader
+          python ./waf all
+          Pop-Location
+          python -m pip install ./pyinstaller-src
         
       - name: Build
         run: python build.py --zip
