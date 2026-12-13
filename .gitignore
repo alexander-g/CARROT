@@ -3,7 +3,6 @@ tests/logs
 tests/images
 builds
 models/*
-!models/pretrained_models.txt
 static
 cache
 ./settings.json

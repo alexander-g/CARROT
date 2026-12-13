@@ -19,7 +19,7 @@ ALLOW_RUN=$( [[
     --allow-write=/tmp          \
     --allow-env=CMD             \
     --allow-run=$ALLOW_RUN      \
-    --allow-net=127.0.0.1       \
+    --allow-net=127.0.0.1,huggingface.co,*.hf.co       \
     --no-prompt                 \
     --cached-only               \
     --coverage=$COVERAGE_DIR/raw    \

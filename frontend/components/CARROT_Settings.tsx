@@ -35,7 +35,17 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
 
     override $ok_disabled = signals.computed( () => {
         const resolution_ok:boolean = is_resolution_ok(this.$micrometers_val.value)
-        return !resolution_ok;
+        if(this.cells_checkbox.current == null
+        || this.cells_selection.current == null
+        || this.treerings_checkbox.current == null
+        || this.treerings_selection.current == null)
+            return true
+        
+        const cells_ok:boolean = 
+            is_model_ok(this.cells_checkbox.current, this.cells_selection.current)
+        const rings_ok:boolean = 
+            is_model_ok(this.treerings_checkbox.current, this.treerings_selection.current)
+        return !(resolution_ok && cells_ok && rings_ok);
     })
 
 
@@ -47,8 +57,8 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
         // NOTE: interpreting this as user has to select values
         const cancel_ok:boolean = this.$cancel_ok.value;
         
-        const activemodel_cells:string     = settings.active_models.cells
-        const activemodel_treerings:string = settings.active_models.treerings
+        const activemodel_cells:    string|undefined = settings.active_models.cells
+        const activemodel_treerings:string|undefined = settings.active_models.treerings
 
         const avmodels_cells:base.settings.ModelInfo[]|undefined = 
             this.props.$available_models.value?.cells;
@@ -63,22 +73,6 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
 
         return <>
             <div class="field">
-                {/* <label>Statistics</label>
-                <div class="ui right labeled input" id="settings-ignore-buffer">
-                    <input 
-                        type  = "number" 
-                        step  = "1" 
-                        min   = "0" 
-                        style = "width: 5ch;" 
-                        value = {ignore_buffer_px} 
-                        id    = 'settings-ignore-buffer-input'
-                        ref   = {this.ignore_buffer_ref}
-                    />
-                    <div class="ui basic label" style="width:15%;"> px </div>
-                    <label style="padding:10px; width:65%;">
-                        Ignore cells within this distance from the border
-                    </label>
-                </div> */}
 
                 <label>Image Resolution</label>
                 <div class="ui right labeled input" id="settings-micrometers">
@@ -192,6 +186,19 @@ function is_resolution_ok(raw:string): boolean {
         ||  resolution > HARDCODED_MAX_RESOLUTION
     )
     return !notok;
+}
+
+function is_model_ok(
+    checkbox: base.CheckboxedField, 
+    selection:base.ModelSelection
+): boolean {
+    // if checkbox is on, a model must be selected
+    
+    // subscribe to both first
+    const checkboxvalue: boolean = checkbox.$checkbox_value.value
+    const selectedvalue: string|undefined = selection.$selected_model.value
+
+    return !checkboxvalue || (selectedvalue != undefined)
 }
 
 
