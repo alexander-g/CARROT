@@ -49,7 +49,7 @@ function treering_disance_matrix(rings0: PointPair[][], rings1: PointPair[][]): 
 
     const matrix: number[][] = NaN_matrix(N,M);
     for(let i: number = 0; i < N; i++)
-        for(let j: number = 0; j < M; j++)
+        for(let j: number = 0; j < M; j++) 
             matrix[i]![j] = treering_distance(rings0[i]!, rings1[j]!)
     
     return matrix;
@@ -64,23 +64,31 @@ function treering_distance(ring0: PointPair[], ring1: PointPair[]): number {
     const ring1_border0: Point[] = ring1.map( ([p0,_]) => p0 );
     const ring1_border1: Point[] = ring1.map( ([_,p1]) => p1 );
 
-    const d0: number = estimate_path_to_path_distance(ring0_border0, ring1_border0)
-    const d1: number = estimate_path_to_path_distance(ring0_border1, ring1_border1)
-    return d0 + d1;
+    const d0: number = estimate_path_to_path_distance2(ring0_border0, ring1_border0)
+    const d1: number = estimate_path_to_path_distance2(ring0_border1, ring1_border1)
+    const d2: number = estimate_path_to_path_distance2(ring1_border0, ring0_border0)
+    const d3: number = estimate_path_to_path_distance2(ring1_border1,ring0_border1)
+    return d0 + d1 + d2 + d3
 }
 
-/** Quick estimate how dissimilar to paths are */
-function estimate_path_to_path_distance(path0: Point[], path1: Point[]): number {
+
+/** Estimate how dissimilar path0 to path1 is (order matters) */
+function estimate_path_to_path_distance2(path0: Point[], path1: Point[]): number {
     const n0: number = path0.length;
     const n1: number = path1.length;
     if(n0 == 0 || n1 == 0)
         return Infinity;
 
-    const d0: number = base.util.distance(path0[0]!,    path1[0]!)
-    const d1: number = base.util.distance(path0[n0-1]!, path1[n1-1]!)
+    let min_d0:number = Infinity
+    let min_d1:number = Infinity
+    for(const p1 of path1) {
+        min_d0 = Math.min(min_d0, base.util.distance(path0[0]!, p1))
+        min_d1 = Math.min(min_d1, base.util.distance(path0[n0-1]!, p1))
+    }
 
-    return d0 + d1;
+    return min_d0 + min_d1
 }
+
 
 
 /** Find the `[i,j]` indices for the smallest value in a matrix */

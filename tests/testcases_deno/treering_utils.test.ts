@@ -74,3 +74,15 @@ Deno.test('estimate_years', () => {
 
 
 
+
+import bug_data from "./assets/estimate_treerings_bug0.json" with { type: "json" };
+
+// actual bug
+Deno.test('estimate_years2', () => {
+    const new_years: any = bug_data.new_years0_json
+    const old_years: any = bug_data.old_years0_json
+
+    const output = estimate_years_for_new_treerings_from_old_ones(new_years, old_years, 'ascending')
+    asserts.assertEquals(output, [2001, 2002, 2003, 2004, 2005])
+})
+
