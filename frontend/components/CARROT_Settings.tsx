@@ -54,7 +54,8 @@ extends base.SettingsModal<CARROT_Settings, CARROT_SettingsModalProps> {
         if(settings == undefined)
             return null
         
-        // NOTE: interpreting this as user has to select values
+        // NOTE: interpreting this as user has to select new values
+        // ie reset old ones
         const cancel_ok:boolean = this.$cancel_ok.value;
         
         const activemodel_cells:    string|undefined = settings.active_models.cells
