@@ -28,11 +28,16 @@ jobs:
           submodules: 'recursive'
 
       - name: check carrot-ml version
+        id: set_flag
         shell: bash
         run: |
           cd carrot_ml
           git fetch origin
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then 
+          OUR_VERSION=$(git rev-parse HEAD)
+          UPSTREAM_VERSION=$(git rev-parse origin/main)
+          echo our version: $OUR_VERSION
+          echo upstream version: $UPSTREAM_VERSION
+          if [ "$OUR_VERSION" != "$UPSTREAM_VERSION" ]; then 
             echo "carrot-ml repo not up to date"; 
             echo "carrot_ml_uptodate=0" >> "$GITHUB_OUTPUT"
           else
