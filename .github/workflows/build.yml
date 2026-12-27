@@ -189,7 +189,7 @@ jobs:
         with:
           artifacts: "build/*.zip"
           prerelease: true
-          tag: ${{ needs.build.set_tag.outputs.build_version }}
+          tag: ${{ needs.build.outputs.build_version }}
 
   deploy:
     if: ${{ github.event.inputs.deploy == 'true' }}
