@@ -62,7 +62,7 @@ if rc!=0:
     sys.exit(rc)
 
 if args.version is not None:
-    assert version in open(os.path.join(build_dir, 'index.html')).read()
+    assert version in open('static/index.html').read()
 
 rc = subprocess.call(' '.join([
     #'pyi-makespec',
