@@ -154,8 +154,8 @@ export const EXAMPLE_IMAGES: ExampleImageItem[] = [
         },
         settings: {
             active_models : {
-                cells:     'angiosperm-vessels',
-                treerings: 'angiosperm-treerings',
+                cells:     'angiosperm-thinsection-vessels',
+                treerings: 'angiosperm-thinsection-treerings',
             },
             micrometer_factor: 2.3,
             cells_enabled:     true,
@@ -173,8 +173,8 @@ export const EXAMPLE_IMAGES: ExampleImageItem[] = [
         },
         settings: {
             active_models : {
-                cells:     'angiosperm-vessels',
-                treerings: 'angiosperm-treerings',
+                cells:     'angiosperm-thinsection-vessels',
+                treerings: 'angiosperm-thinsection-treerings',
             },
             micrometer_factor: 2.3,
             cells_enabled:     true,
@@ -192,8 +192,8 @@ export const EXAMPLE_IMAGES: ExampleImageItem[] = [
         },
         settings: {
             active_models : {
-                cells:     'chalked-vessels',
-                treerings: 'chalked-treerings',
+                cells:     'chalked-surface-vessels',
+                treerings: 'chalked-surface-treerings',
             },
             micrometer_factor: 0.41,
             cells_enabled:     true,
