@@ -25,9 +25,9 @@ const id = "CARROT";
 
 /** Config set during build */
 export type AppConfig = null | {
-    mode: 'desktop'|'web'
+    mode:    'desktop'|'web'
     
-    
+    version: string
 }
 
 
@@ -51,6 +51,7 @@ const CARROT_DesktopBaseApp = base.create_App({
         'Detection': CARROT_DetectionTab,
         'Training':  TrainingTab,
     },
+    versionstring: self.app_config?.version,
 })
 
 const CARROT_WebBaseApp = base.create_App({
@@ -64,6 +65,7 @@ const CARROT_WebBaseApp = base.create_App({
         'Detection': CARROT_DetectionTab,
         'Training':  TrainingNotAvailableTab,
     },
+    versionstring: self.app_config?.version,
 })
 
 function WithOverrides(Base:typeof CARROT_DesktopBaseApp|typeof CARROT_WebBaseApp) {

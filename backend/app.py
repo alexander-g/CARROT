@@ -31,7 +31,7 @@ from backend.sam import sam3_encode_decode, sam_encode, sam_crop_encode, ImageSi
 
 
 class App(BaseApp):
-    def __init__(self, *args, **kw):
+    def __init__(self, *args, version:str|None = None, **kw):
         if is_debug():
             deno = DenoConfig(
                 root      = path_to_main_module(),
@@ -45,6 +45,7 @@ class App(BaseApp):
                     'frontend/sample-thumbnails/*',
                 ]),
                 extra_bundle = 'frontend/lib/carrot_worker.ts',
+                version      = version,
             )
             kw['deno_cfg'] = deno
         
