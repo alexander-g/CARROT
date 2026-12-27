@@ -20,12 +20,12 @@ export type CARROT_AvailableModels =
 
 export const HARDCODED_CARROT_PTZIP_URLS: {[K in CARROT_ModelTypes]:Record<string,string>} = {
     cells : {
-        'angiosperm-vessels': 'https://huggingface.co/carrot-qwa/angiosperm-vessels/resolve/v2026-11-04/angiosperm-vessels.carrot.pt.zip',
-        'chalked-vessels':    'https://huggingface.co/carrot-qwa/chalked-vessels/resolve/v2026-12-12/chalked-vessels.carrot.pt.zip'
+        'angiosperm-thinsection-vessels': 'https://huggingface.co/carrot-qwa/angiosperm-vessels/resolve/v2026-12-27/angiosperm-vessels.carrot.pt.zip',
+        'chalked-surface-vessels':        'https://huggingface.co/carrot-qwa/chalked-vessels/resolve/v2026-12-12/chalked-vessels.carrot.pt.zip'
     }, 
     treerings: {
-        'angiosperm-treerings': 'https://huggingface.co/carrot-qwa/angiosperm-treerings/resolve/v2026-10-12/angiosperm-treerings.carrot.pt.zip',
-        'chalked-treerings':    'https://huggingface.co/carrot-qwa/chalked-treerings/resolve/v2026-12-12/chalked-treerings.carrot.pt.zip'
+        'angiosperm-thinsection-treerings': 'https://huggingface.co/carrot-qwa/angiosperm-treerings/resolve/v2026-12-27/angiosperm-treerings.carrot.pt.zip',
+        'chalked-surface-treerings':        'https://huggingface.co/carrot-qwa/chalked-treerings/resolve/v2026-12-12/chalked-treerings.carrot.pt.zip'
     }
 }
 
@@ -205,7 +205,7 @@ export async function ensure_model_on_backend(
                 s.total 
                 ? (s.received / s.total) * 100 
                 : approach_one(s.received / 10e6) * 100,
-            message: `Downloading ${modelname}`,
+            message: `Downloading model ${modelname}`,
         }),
     )
     if(modelfile instanceof Error)
