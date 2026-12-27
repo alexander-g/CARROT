@@ -21,6 +21,7 @@ jobs:
 
     outputs:
       carrot_ml_uptodate: ${{ steps.set_flag.outputs.carrot_ml_uptodate }}
+      build_version:      ${{ steps.set_tag.outputs.build_version }}
     
     steps:
       - uses: actions/checkout@v7
@@ -78,9 +79,22 @@ jobs:
           if ($builtHash -ne $installedHash) {
             throw "Installed PyInstaller bootloader does not match the freshly built bootloader"
           }
+
+      
+      - name:  Set tag 
+        id:    set_tag
+        shell: bash
+        run: |
+          TAGNAME=v$(date +%F)
+          echo $TAGNAME
+          echo "build_version=${TAGNAME}" >> $GITHUB_OUTPUT
         
       - name: Build
-        run: python build.py --zip
+        id:   build
+        env:
+          TAGNAME: ${{ steps.set_tag.outputs.build_version }}
+        run: |
+          python build.py --zip --version=$TAGNAME
       
       - name: Archive binaries
         uses: actions/upload-artifact@v7
@@ -103,7 +117,8 @@ jobs:
       
       - name: build
         run: |
-          ./build-web.sh
+          TAGNAME=v$(date +%F)
+          ./build-web.sh --version=$TAGNAME
       
       - name: Archive Build
         uses: actions/upload-artifact@v7
@@ -160,7 +175,7 @@ jobs:
 
   release:
     if: ${{ github.event.inputs.release == 'true' }}
-    needs: integration_tests
+    needs: [integration_tests, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -170,18 +185,11 @@ jobs:
           name: binaries
           path: build/
       
-      - name: Set tag 
-        id: set_tag
-        run: |
-          TAGNAME=v$(date +%F)
-          echo $TAGNAME
-          echo "TAG=${TAGNAME}" >> $GITHUB_OUTPUT
-      
       - uses: ncipollo/release-action@v1
         with:
           artifacts: "build/*.zip"
           prerelease: true
-          tag: ${{ steps.set_tag.outputs.TAG }}
+          tag: ${{ needs.build.set_tag.outputs.build_version }}
 
   deploy:
     if: ${{ github.event.inputs.deploy == 'true' }}

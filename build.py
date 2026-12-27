@@ -16,14 +16,20 @@ if not 'win32' in sys.platform:
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--zip', action='store_true')
+parser.add_argument('--version', help='Version string')
 args = parser.parse_args()
 
 
+version = args.version or f'v{datetime.datetime.now().strftime("%Y-%m-%d")}'
+
 os.environ['DO_NOT_RELOAD'] = 'true'
 from backend.app import App
-App().recompile_static(force=True)        #make sure the static/ folder is up to date
+App(version=version).recompile_static(force=True)        #make sure the static/ folder is up to date
 
-build_name = f'{datetime.datetime.now().strftime("%Y-%m-%d_%Hh%Mm%Ss")}_CARROT'
+build_name = f'{version}_CARROT'
+# NOTE: removing the prefix v from the build zipfile to stay consistent with previous versions
+if build_name.startswith('v2'):
+    build_name = build_name[1:]
 build_dir  = f'builds/{build_name}'
 
 rc = subprocess.call(' '.join([
@@ -54,6 +60,9 @@ rc = subprocess.call(' '.join([
 if rc!=0:
     print(f'PyInstaller (main.py) exited with code {rc}')
     sys.exit(rc)
+
+if args.version is not None:
+    assert version in open('static/index.html').read()
 
 rc = subprocess.call(' '.join([
     #'pyi-makespec',
